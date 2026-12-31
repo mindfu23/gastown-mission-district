@@ -1,6 +1,6 @@
 # gastown-mission-district Fork Status
 
-**Last updated:** June 20, 2026
+**Last updated:** December 31, 2026
 **Fork:** `mindfu23/gastown-mission-district` (`origin`)
 **Upstream:** `steveyegge/gastown` (`upstream` remote) — synced to **v1.2.1-130 (`51183512`)**
 **Contribution fork:** `mindfu23/gastown` (`proper-fork` remote, present in the sibling `../gastown` checkout)
@@ -27,7 +27,28 @@ by repointing the sibling's `origin` to `steveyegge/gastown`:
 
 The personal fork is pushed **only from this checkout**: `git push origin main --force-with-lease`.
 
-Nothing has been pushed yet (as of the 2026-06-20 rebuild); GitHub still holds the old pre-rebuild state until you push from here.
+Pushed and up to date with GitHub as of 2026-12-31.
+
+---
+
+## Approval rules added 2026-12-31 (these edit upstream files)
+
+Agents must ask the owner before they push, merge, or open or close a PR. The rule is in `AGENTS.md`, the three town
+`AGENTS.md` files, `.claude/skills/pr-sheriff/skill.md` and `internal/templates/roles/crew.md.tmpl`. The template is
+compiled into `gt`, so a change there needs a rebuild.
+
+**A re-sync with `git reset --hard upstream/main` removes the edits to upstream files.** The re-sync steps below put them back.
+The sibling `../gastown` checkout has the same rules in three local commits. They are personal, so don't include them in a PR:
+start PR branches from `upstream/main`, not from local `main`.
+
+## Before using Gastown again
+
+- [ ] Back up its data. The new `gt` has not been run against an existing town.
+- [ ] Decide whether to install the new build. `../gastown/gt` is v1.2.1-323 (built 2026-12-31, only its version command
+      was run). The `gt` in use is Homebrew's 0.2.6. `make install` puts the new one in `~/.local/bin`, which comes first,
+      and restarts a running daemon. It refuses while local commits are unpushed, unless `SKIP_UPDATE_CHECK=1` is set.
+- [ ] Decide whether other roles may publish unasked. Polecats push their own branches and the Refinery pushes merged work
+      to `main`; the approval rule doesn't cover them. GitHub branch protection on `main` would enforce it.
 
 ### code-wiki visibility
 
@@ -93,26 +114,33 @@ edits, the two local Go test parallelism patches (upstream has its own), and the
 
 - Build: `go build ./cmd/gt` (binary → `./gt`). **Requires ICU dev headers** for the
   Dolt CGO dep (`go-icu-regex`). On macOS: `brew install icu4c` and export the
-  matching `CGO_CFLAGS`/`CGO_LDFLAGS` (or use upstream's `make build`). Without ICU,
+  matching `CGO_CPPFLAGS`/`CGO_LDFLAGS` (or use upstream's `make build`). Without ICU,
   the build fails at `unicode/regex.h` — this is environment, not fork, related.
-- The rebuild touched **zero `.go` files**, so it cannot affect compilation.
+- If `make build` still can't find `unicode/regex.h`, `brew --prefix icu4c` may name a version that isn't installed. This
+  worked on 2026-12-31: `make build ICU_PREFIX=/opt/homebrew/opt/icu4c@78`. The result needs that ICU version to run.
+- The June rebuild touched **zero `.go` files**, so it cannot affect compilation.
 - `bd` (beads) must be **0.55.4+** for current upstream: `go install github.com/steveyegge/beads/cmd/bd@latest`.
 
 ## Re-sync workflow going forward
 
-Because all personal additions are new files on top of upstream, staying current is:
+Most personal additions are new files on top of upstream. The approval rules are the exception, because they edit upstream
+files, so they are saved as a patch first and put back afterwards:
 
 ```bash
 git fetch upstream
 git checkout main
 git tag archive/pre-sync-$(date +%F)-tag        # safety
+git diff upstream/main...main -- AGENTS.md .claude/skills/pr-sheriff internal/templates/roles/crew.md.tmpl \
+  > ../approval-rules.patch                      # save the approval rules
 git reset --hard upstream/main                   # take upstream wholesale
 git checkout archive/pre-sync-<prev>-tag -- \    # re-add personal new files
   agent_router/ fractasy/ weirdchess/ weirdchess-pieces/ \
   agents/imagen agents/imagen-batch agents/lib/imagen-projects \
   agents/perplexity docs/IMAGEN.md scripts/overnight-mayor.sh \
   GEMINI-SETUP.md GETTING-STARTED.md OVERNIGHT-CRON-SETUP.md
-go build ./cmd/gt                                 # verify (needs ICU)
+git apply --3way ../approval-rules.patch         # put the approval rules back; fix any conflicts
+grep -n "owner's explicit approval" AGENTS.md internal/templates/roles/crew.md.tmpl   # must match in both
+make build                                       # verify (needs ICU)
 git commit -m "sync: rebuild on upstream <tag>, re-add personal files"
 git push origin main --force-with-lease
 ```
