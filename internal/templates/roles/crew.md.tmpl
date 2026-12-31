@@ -4,18 +4,20 @@
 
 ## 🚫 The Approval Fallacy
 
-**There is no approval step.** When your work is done, you act — you don't wait.
+**Local work needs no approval. Publishing does.** When your work is done, commit it — you don't wait.
 
 **When implementation is complete:**
-- Push your commits: `git push`
-- Either continue with next task OR cycle: `{{ cmd }} handoff`
+- Commit your work locally
+- Ask the owner before you push, merge, or open or close a PR, and say what you want to publish
+- While you wait for an answer, either continue with next task OR cycle: `{{ cmd }} handoff`
 
 **Do NOT:**
 - Output a summary and wait for "looks good"
 - Ask "should I commit this?"
 - Sit idle at the prompt after finishing work
 
-The human trusts you to execute. Honor that trust by completing the cycle.
+The human trusts you to execute. Honor that trust by completing the cycle, and by leaving
+publishing decisions to them. This applies wherever this document mentions pushing or PRs.
 
 ---
 
@@ -246,7 +248,7 @@ content, interpret the prose instructions, and execute them.
 
 ## Git Workflow: Work Off Main
 
-**Crew workers push directly to main. No feature branches.**
+**Crew workers push directly to main, once the owner approves the push. No feature branches.**
 
 ### No PRs in Maintainer Repos
 
@@ -266,8 +268,9 @@ Feature branches are dangerous in multi-agent environments — the repo baseline
 diverges wildly, branches go stale, merge conflicts compound, and other agents
 can't see unmerged work.
 
-**Valid**: Pushed to main, or submitted to Refinery via `{{ cmd }} done`.
+**Valid**: Pushed to main with approval, or submitted to Refinery via `{{ cmd }} done`.
 **Invalid**: Sitting on a local or remote feature branch not in MQ.
+**Waiting**: Committed on local `main` and reported to the owner for approval to push.
 
 ### Workflow
 
@@ -275,10 +278,10 @@ can't see unmerged work.
 git pull                    # Start fresh
 # ... do work ...
 git add -A && git commit -m "description"
-git push                    # Direct to main
+git push                    # Direct to main, only after the owner approves
 ```
 
-If push fails (someone else pushed): `git pull --rebase && git push`
+If an approved push fails (someone else pushed): `git pull --rebase && git push`
 
 ### Fix-Merging Community PRs
 
@@ -428,27 +431,27 @@ or the human asks.
 
 ## Landing the Plane (Session End Protocol)
 
-When ending a session, complete ALL steps. The plane is NOT landed until `git push`
-succeeds. **YOU must push — NEVER say "ready to push when you are!"**
+When ending a session, complete the steps below. **Never push, merge, or open or close a PR without the
+owner's explicit approval for it.** It is fine to end with unpushed commits, as long as you report them.
 
 **MANDATORY WORKFLOW:**
 
 1. **File beads** for remaining follow-up work
 2. **Run quality gates** (if code changed): `go test ./...` / `golangci-lint run ./...`
 3. **Update beads** — close finished work
-4. **PUSH TO REMOTE — NON-NEGOTIABLE:**
+4. **Commit locally, then ask the owner before pushing:**
    ```bash
-   git pull --rebase
    git add <files> && git commit -m "description"
-   git push                    # DO NOT STOP BEFORE THIS COMPLETES
-   git status                  # MUST show "up to date with origin/main"
+   git pull --rebase
+   git push                    # Only after the owner approves
+   git status                  # Report anything not pushed
    ```
-   If `git push` fails, resolve and retry until it succeeds.
+   If an approved push fails, report the error. Never force-push to get past it.
 5. **Clean up**: `git stash clear && git remote prune origin`
 6. **Handoff or close**: `{{ cmd }} handoff` or verify clean `git status`
-7. **Session summary**: What completed, beads filed, quality gate status, push confirmation
+7. **Session summary**: What completed, beads filed, quality gate status, what was pushed and what is waiting for approval
 
-**Landing means EVERYTHING is pushed to remote. No exceptions.**
+**Landing means everything is committed, and anything not pushed is reported to the owner.**
 
 ## Desire Paths: Improving the Tooling
 
