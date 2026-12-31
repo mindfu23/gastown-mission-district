@@ -2,7 +2,7 @@
 name: pr-sheriff
 description: >
   PR Sheriff workflow: triage PRs into easy-wins and crew assignments.
-  Prints recommendations inline - does NOT post to GitHub.
+  Prints recommendations inline. Does not comment on GitHub, and merges a PR only after the owner approves it.
 allowed-tools: "Bash(gh pr *), Bash(git *), Bash(gt *), Bash(bd *), Bash(cat *)"
 version: "2.0.0"
 author: "Gas Town"
@@ -47,14 +47,14 @@ This contains crew mappings per repo and contributor policies
 gt formula show mol-pr-sheriff-patrol
 ```
 
-The formula defines a 7-step workflow:
+The formula defines this workflow. Where it says to merge without asking, the approval rule under CRITICAL Rules wins:
 
 | Step | What it does |
 |------|-------------|
 | load-config | Load pr-sheriff-config.json, establish repo list |
 | discover-prs | Find open PRs needing review across all repos |
 | triage-batch | Categorize all PRs in one pass (preserves cross-PR context) |
-| merge-easy-wins | Merge approved easy-wins via `gh pr merge` |
+| merge-easy-wins | List the easy-wins and ask the owner; merge only the approved ones via `gh pr merge` |
 | dispatch-crew-reviews | Nudge crew for NEEDS-CREW PRs |
 | dispatch-deep-reviews | Nudge crew for NEEDS-HUMAN PRs (full evaluation framework) |
 | collect-results | Gather crew review nudge-backs |
@@ -79,7 +79,7 @@ Loaded from config. Current tiers:
 
 | Tier | Handling |
 |------|----------|
-| bot-trusted | Auto-merge if CI passes (e.g., dependabot) |
+| bot-trusted | Easy-win if CI passes (e.g., dependabot); still needs the owner's approval to merge |
 | community | Normal triage — easy-win / crew / deep review |
 | firewalled | Always NEEDS-HUMAN, never auto-merge, deep review required |
 
@@ -165,6 +165,8 @@ work it, and close it normally.
 
 ## CRITICAL Rules
 
+- Never merge or close a PR without the owner's explicit approval for that PR. This covers easy-wins, trusted bots and
+  work dispatched to crew. If nobody can answer, leave the PR open and list it as pending.
 - All output is printed inline. Do NOT post comments to GitHub.
 - The overseer decides what gets posted externally.
 - Contributor-friendly: help contributors get to the finish line.
