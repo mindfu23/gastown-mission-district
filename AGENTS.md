@@ -1,8 +1,6 @@
 # Agent Instructions
 
-See **CLAUDE.md** for complete agent context and instructions.
-
-This file exists for compatibility with tools that look for AGENTS.md.
+This file holds the agent instructions for this repo.
 
 > **Recovery**: Run `gt prime` after compaction, clear, or new session
 
@@ -60,7 +58,7 @@ git add <files>       # Stage code changes
 bd sync               # Commit beads changes
 git commit -m "..."   # Commit code
 bd sync               # Commit any new beads changes
-git push              # Push to remote
+git push              # Only after the owner approves
 ```
 
 ### Key Concepts
@@ -159,14 +157,14 @@ bd close <id>         # Complete work
 
 ## Session Completion
 
-**When ending a work session**, you MUST complete ALL steps below. Work is NOT complete until `git push` succeeds.
+**When ending a work session**, complete the steps below. Pushing needs the owner's explicit approval.
 
 **MANDATORY WORKFLOW:**
 
 1. **File issues for remaining work** - Create issues for anything that needs follow-up
 2. **Run quality gates** (if code changed) - Tests, linters, builds
 3. **Update issue status** - Close finished work, update in-progress items
-4. **PUSH TO REMOTE** - This is MANDATORY:
+4. **Ask before pushing** - Commit locally, say what is unpushed, and ask the owner. Only after approval:
    ```bash
    git pull --rebase
    bd dolt push
@@ -174,12 +172,11 @@ bd close <id>         # Complete work
    git status  # MUST show "up to date with origin"
    ```
 5. **Clean up** - Clear stashes, prune remote branches
-6. **Verify** - All changes committed AND pushed
+6. **Verify** - All changes committed; report anything not pushed
 7. **Hand off** - Provide context for next session
 
 **CRITICAL RULES:**
-- Work is NOT complete until `git push` succeeds
-- NEVER stop before pushing - that leaves work stranded locally
-- NEVER say "ready to push when you are" - YOU must push
-- If push fails, resolve and retry until it succeeds
+- Never push, merge or open a PR without the owner's explicit approval for that push
+- It is fine to stop with unpushed commits, as long as you say so
+- If an approved push fails, report the error; never force-push to get past it
 <!-- END BEADS INTEGRATION -->
